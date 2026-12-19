@@ -1,0 +1,11 @@
+exec(open('/home/user/ccp-demo/scripts/build_scene.py').read())
+exec(open('/home/user/ccp-demo/scripts/scene_v2.py').read())
+exec(open('/home/user/ccp-demo/scripts/clip_check.py').read())
+h=check("Dirty","Dirty",list(range(1,320,1))+list(range(320,2700,30)))
+print("== Dirty clip pairs:",len(h))
+for k,v in sorted(h.items()): print("  ",k,v[:6],len(v))
+h=check("Clean","Clean",list(range(1,1010,8)))
+print("== Clean clip pairs:",len(h))
+for k,v in sorted(h.items()): print("  ",k,v[:6],len(v))
+if not any(True for _ in []): pass
+exec(open('/home/user/ccp-demo/scripts/save_blend.py').read())

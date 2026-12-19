@@ -1,0 +1,10 @@
+# large binaries kept out of git (GitHub 100 MB per-file limit)
+assets/
+*.blend
+*.blend1
+*.glb
+video/shots/
+video/comp*/
+video/check/
+*.log
+video/log_*.txt
