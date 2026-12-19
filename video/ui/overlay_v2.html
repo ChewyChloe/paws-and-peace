@@ -61,6 +61,9 @@ img.bg{position:absolute;width:1920px;height:1080px;object-fit:cover}
 .box.done{background:var(--color-accent);box-shadow:none}
 .box svg{position:absolute;left:4px;top:4px}
 .chk .who{margin-left:auto}
+#subs{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);max-width:1560px;text-align:center;padding:10px 30px 12px;border-radius:14px;background:rgba(18,20,26,.62)}
+#subs .zh{font-family:var(--font-body,'Noto Sans TC'),sans-serif;font-weight:500;font-size:40px;line-height:1.35;color:#fff;white-space:nowrap}
+#subs .en{font-family:var(--font-body,'Noto Sans TC'),sans-serif;font-weight:400;font-size:26px;line-height:1.35;color:#e6e8ee;margin-top:2px}
 #endcard{position:absolute;left:50%;top:50%;width:1040px;margin-left:-520px;transform:translateY(-50%);padding:64px 72px}
 #endcard .l1{font-family:var(--font-display);font-size:56px;font-weight:400;letter-spacing:var(--tracking-display);color:var(--color-ink);line-height:1.2}
 #endcard .l2{margin-top:var(--s-xl);padding-top:var(--s-lg);border-top:var(--rule-hair) solid var(--color-ink);display:flex;justify-content:space-between;align-items:baseline;font-size:26px}
@@ -73,6 +76,7 @@ img.bg{position:absolute;width:1920px;height:1080px;object-fit:cover}
   <div class="layer" id="ui"></div>
 </div>
 <script src="data_v2.js"></script>
+<script src="subs.js"></script>
 <script>
 const W=1920,H=1080,FPS=24;
 const $=s=>document.querySelector(s);
@@ -148,7 +152,7 @@ window.render=function(t){
   if(id==='REP'){
     const o=fade(r,0,25.4,0.5);
     const items=[['每晚八點定時餵食','餵養者','每天',3.0],['餵完收碗','餵養者','每次',4.0],['每天清殘食','餵養者','每天',5.2],['兩隻成貓排 TNR','里長、動保處','兩週內',8.0],['幼貓送養評估','志工','兩週內',9.6]];
-    html+=`<div id="doc" class="sheet" style="top:118px;opacity:${o};transform-origin:50% 0;transform:translateY(${(1-eo(o))*12}px) scale(1.3)">
+    html+=`<div id="doc" class="sheet" style="top:84px;opacity:${o};transform-origin:50% 0;transform:translateY(${(1-eo(o))*12}px) scale(1.3)">
       <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s-xl)">
         <div><div class="lab">和平街 12 巷 餵食點 A</div><h3 style="font-size:46px;margin-top:8px">餵食點調解報告</h3></div>
         <div style="display:flex;gap:var(--s-sm)">${['餵養者','鄰居代表','里長'].map((x,i)=>`<span class="tag ${r>15.1+i*0.9?'tag-in':'tag-out'}">${x}${r>15.1+i*0.9?'已簽':'待簽'}</span>`).join('')}</div></div>
@@ -181,6 +185,7 @@ window.render=function(t){
     html+=`<div id="endcard" class="sheet" style="opacity:${o}"><div class="l1">讓餵養有數據<br>讓鄰里有共識</div>
       <div class="l2"><b>和貓共好</b><span>AI 浪貓餵養鄰里調解員</span></div></div>`;
   }
+    { const sb=(window.SUBS||[]).find(x=>t>=x[0]&&t<x[1]); if(sb){ const so=clamp((t-sb[0])/0.12)*clamp((sb[1]-t)/0.12); html+=`<div id="subs" style="opacity:${so}"><div class="zh">${sb[2]}</div><div class="en">${sb[3]}</div></div>`; } }
   const blk=Math.max(clamp(1-t/1.0),clamp((t-172.6)/0.9));
   html+=`<div class="abs" style="inset:0;background:var(--color-night);opacity:${blk}"></div>`;
   ui.innerHTML=html; mk.innerHTML=mhtml;
