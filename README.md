@@ -36,3 +36,9 @@
 ## 工具
 
 Blender 4.5 LTS（Cycles）  Tripo 3D（模型、骨架、走路動作）  Playwright  ffmpeg
+
+## 用 Google Colab 渲染成片
+
+`colab/` 是渲染包：場景（`scene.blend` 拆成兩段，筆記本會自動接回）、渲染與合成程式、14 顆鏡頭清單、UI 疊層和旁白。
+
+打開 https://colab.research.google.com/github/ChewyChloe/paws-and-peace/blob/main/colab/colab_render.ipynb ，選 T4 GPU，按全部執行。成片存在 Google Drive 的 `paws_and_peace/render/`。
