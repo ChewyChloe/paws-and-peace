@@ -82,12 +82,13 @@ const eo=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
 const fade=(t,a,b,d=0.4)=>clamp(Math.min((t-a)/d,(b-t)/d));
 let ROOT="", RES="640";
 const SH={}; DATA.shots.forEach(s=>SH[s.id]=s);
-function shotFrame(id,tRel){const s=SH[id]; let f=s.f0+Math.round(tRel*FPS); f=Math.max(s.f0,Math.min(s.f1,f));
+const SPD={B2:6/7,C:22/26.6,E3:9/13.4,H:15/20};
+function shotFrame(id,tRel){tRel*=SPD[id]||1;const s=SH[id]; let f=s.f0+Math.round(tRel*FPS); f=Math.max(s.f0,Math.min(s.f1,f));
   const step=window.STEP||1; f=s.f0+Math.round((f-s.f0)/step)*step; if(f>s.f1) f-=step;
   return `${ROOT}/shots/${id}_${RES}/f_${String(f).padStart(4,'0')}.jpg`;}
-function trackAt(id,tRel){const tr=DATA.tracks[id];let i=Math.round(tRel*FPS);i=Math.max(0,Math.min(tr.length-1,i));return tr[i];}
+function trackAt(id,tRel){tRel*=SPD[id]||1;const tr=DATA.tracks[id];let i=Math.round(tRel*FPS);i=Math.max(0,Math.min(tr.length-1,i));return tr[i];}
 // script beats (seconds)
-const CUT=[['A1',0,6],['A2',6,12],['A3',12,18],['B1',18,25],['B2',25,31],['B3',31,38],['C',38,60],['D',60,85],['E1',85,93],['E2',93,101],['E3',101,110],['REP',110,138],['G',138,165],['H',165,180]];
+const CUT=[['A1',0,6],['A2',6,12],['A3',12,18],['B1',18,25],['B3',25,31],['B2',31,38],['C',38,64.6],['D',64.6,87],['E1',87,91.5],['E2',91.5,94.2],['E3',94.2,107.6],['REP',107.6,133.4],['G',133.4,153.5],['H',153.5,173.5]];
 function bg(src,id='#bgA'){const im=$(id); if(src){ if(im.getAttribute('src')!==src) im.src=src; im.style.display='block';} else im.style.display='none';}
 let STEMS={};
 function marker(key,x,y,label,inState,app){ const sh=STEMS[key]||46; const s=eo(app);
@@ -105,9 +106,9 @@ window.render=function(t){
   if(t<8){ html+=`<div class="abs sheet" style="left:96px;top:84px;padding:18px 26px;opacity:${fade(t,1.5,7.5,0.6)}"><div style="font-family:var(--font-display);font-size:34px;color:var(--color-ink)">晚上十點</div></div>`; }
   // C 38-60 phone capture and AI marks
   if(id==='C'){
-    bg(shotFrame('C',r)); $('#bgL').style.filter=`blur(${10*ease(r/1.0)}px) brightness(${1-0.5*ease(r/1.0)})`;
+    const rc=Math.min(r,3.4); bg(shotFrame('C',rc)); $('#bgL').style.filter=`blur(${10*ease(r/1.0)}px) brightness(${1-0.5*ease(r/1.0)})`;
     STEMS={leftover:40,bowls:150,feces:70,bag:110,tabby:60,tuxedo:120,kitten:46,orange:96,gray:150};
-    const settle=ease(r/1.0), aside=ease((r-10)/0.8), scanP=clamp((r-4.5)/3.5), tr=trackAt('C',r);
+    const settle=ease(r/1.0), aside=ease((r-10)/0.8), scanP=clamp((r-4.5)/3.5), tr=trackAt('C',rc);
     const sx=nx=>-14+nx*1280, sy=ny=>ny*720;
     const items=[['leftover','殘食沒清',0,6.0],['bowls','碗沒洗',0,6.8],['feces','排泄物',0,7.6],['bag','塑膠袋垃圾',0,8.3],
                  ['tabby','未絕育',0,9.2],['tuxedo','未絕育',0,9.8],['kitten','幼貓',0,10.4],['orange','已剪耳',1,11.2],['gray','已剪耳',1,11.7]];
@@ -115,42 +116,42 @@ window.render=function(t){
     if(r>3.6) for(const [k,lab,isIn,ta] of items){ if(r<ta) continue; const p=tr[k]; if(!p) continue;
        const x=sx(p[0]), y=sy(p[1]); if(x<20||x>1110||y<60||p[2]<0) continue; inner+=marker(k,x,y,lab,isIn,clamp((r-ta)/0.5)); }
     const flash=r>3.2?clamp(1-(r-3.2)/0.4):0;
-    html+=`<div id="phone" style="transform:translateX(${-300*aside}px) scale(${(1.2-0.2*settle)*(1-0.2*aside)});opacity:${ease(r/0.5)*fade(r,0,21.6,0.5)}">
-      <div class="vp"><img alt="" src="${shotFrame('C',r)}"></div>
+    html+=`<div id="phone" style="transform:translateX(${-300*aside}px) scale(${(1.2-0.2*settle)*(1-0.2*aside)});opacity:${ease(r/0.5)*fade(r,0,26.2,0.5)}">
+      <div class="vp"><img alt="" src="${shotFrame('C',rc)}"></div>
       <div class="bar"><span class="fig">22:14</span><span>餵食點 A</span><span></span></div>
       ${r<3.2?'<div class="frame"></div>':''}
       ${r>4.5&&r<8?`<div class="scan" style="top:${scanP*100}%"></div>`:''}
       <div style="position:absolute;inset:0">${inner}</div>
       <div class="side">${r<3.4?'<div class="shutter"><i></i></div>':`<div class="status">${r<8?'分析中':'標出<br><b class="fig" style="font-size:44px">9</b><br>項'}</div>`}</div>
       <div id="flash" style="opacity:${flash}"></div></div>`;
-    if(r>12.4){ const a=fade(r,12.4,21.6,0.5);
+    if(r>12.4){ const a=fade(r,12.4,26.2,0.5);
       html+=`<div class="abs sheet" style="right:72px;top:50%;width:440px;padding:36px 40px;transform:translateY(-50%);opacity:${a}">
         <div class="lab">AI 標記結果</div><h3 style="margin-top:6px">餵食點 A</h3>
         <div class="ruled" style="margin-top:var(--s-lg)">${[['殘食','1 處','out'],['碗具沒洗','1 組','out'],['排泄物','2 處','out'],['垃圾','1 袋','out'],['未絕育成貓','2 隻','out'],['幼貓','1 隻','out'],['已剪耳','2 隻','in']].map((x,i)=>`<div style="opacity:${clamp((r-12.6-i*0.12)/0.3)}"><b>${x[0]}</b><span class="tag tag-${x[2]}">${x[1]}</span></div>`).join('')}</div></div>`;}
   }
   // D 60-85 score and complaint breakdown, the scene orbits on the left
   if(id==='D'){
-    const o=fade(r,0,24.6,0.5);
+    const o=fade(r,0,22.0,0.5);
     html+=`<div class="abs" style="left:90px;top:150px;width:1000px;height:562px;border-radius:var(--radius-card);overflow:clip;opacity:${o}"><img alt="" style="width:100%;height:100%;object-fit:cover" src="${shotFrame('D',r)}"></div>`;
-    if(r>=0.8&&r<=11.6) html+=sheet(1150,150,680,fade(r,0.8,11.6,0.4),`<div class="lab">衛生分數</div><div class="big fig">42</div><div class="lab" style="margin-top:6px">滿分 100</div>
+    if(r>=0.6&&r<=3.6) html+=sheet(1150,150,680,fade(r,0.6,3.6,0.3),`<div class="lab">衛生分數</div><div class="big fig">42</div><div class="lab" style="margin-top:6px">滿分 100</div>
        <div class="ruled" style="margin-top:var(--s-xl)">${[['殘食清理',8,1.6],['碗具清潔',10,2.2],['排泄處理',9,2.8],['環境遮蔽',15,3.4]].map(x=>{const g=ease((r-x[2])/0.8);return `<div><b style="width:150px">${x[0]}</b><span style="flex:1;margin:0 20px;height:8px;border-radius:4px;background:var(--color-faint);position:relative;overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;width:${x[1]/25*100*g}%;background:var(--color-ink)"></i></span><span class="fig" style="font-weight:600;color:var(--color-ink);width:84px;text-align:right">${x[1]} / 25</span></div>`}).join('')}</div>`);
-    if(r>=12&&r<=24.6) html+=sheet(1150,150,680,fade(r,12,24.6,0.4),`<div class="lab">近一個月</div><h3 style="margin-top:6px">投訴 23 件</h3>
+    if(r>=3.6&&r<=22.0) html+=sheet(1150,150,680,fade(r,3.6,22.0,0.3),`<div class="lab">近一個月</div><h3 style="margin-top:6px">投訴 23 件</h3>
        <div class="stack" style="margin-top:var(--s-xl)">${[[45,'var(--color-ink)'],[30,'var(--color-ink-2)'],[15,'var(--color-muted)'],[10,'var(--color-faint)']].map(x=>`<i style="width:${x[0]}%;background:${x[1]}"></i>`).join('')}</div>
        <div class="ruled" style="margin-top:var(--s-lg)">${[['髒亂',45,'var(--color-ink)'],['半夜叫聲',30,'var(--color-ink-2)'],['味道',15,'var(--color-muted)'],['安全',10,'var(--color-faint)']].map(x=>`<div><span style="display:flex;align-items:center;gap:12px"><i style="width:14px;height:14px;border-radius:2px;background:${x[2]}"></i><b>${x[0]}</b></span><span class="fig" style="font-weight:600;color:var(--color-ink)">${x[1]}%</span></div>`).join('')}</div>`);
   }
   // E 85-110 ear tips up close, then the kitten and the TNR order
-  if(id==='E1'||id==='E2'){ STEMS={ear:70}; const p=trackAt(id,r).ear; if(p&&p[2]>0&&r>1.2&&r<7.6) mhtml+=marker('ear',p[0]*W,p[1]*H,id==='E1'?'左耳剪過一角 已絕育':'這隻也剪過 已絕育',1,clamp((r-1.2)/0.5)*fade(r,0,7.6,0.4)); }
-  if(id==='E3'){ STEMS={kitten:60}; const p=trackAt('E3',r).kitten; if(p&&p[2]>0&&r>0.8&&r<8.6) mhtml+=marker('kitten',p[0]*W,p[1]*H,'幼貓 躲在紙箱旁',0,clamp((r-0.8)/0.5)*fade(r,0,8.6,0.4));
-    if(r>2.2) html+=sheet(1150,120,660,fade(r,2.2,8.7,0.5),`<h3>處理順序</h3>
+  if(id==='E1'||id==='E2'){ STEMS={ear:70}; const p=trackAt(id,r).ear; if(p&&p[2]>0&&r>(id==='E1'?0.8:0.3)&&r<(id==='E1'?4.2:2.5)) mhtml+=marker('ear',p[0]*W,p[1]*H,id==='E1'?'左耳剪過一角 已絕育':'這隻也剪過 已絕育',1,clamp((r-(id==='E1'?0.8:0.3))/0.4)*fade(r,0,id==='E1'?4.2:2.5,0.3)); }
+  if(id==='E3'){ STEMS={kitten:60}; const p=trackAt('E3',r).kitten; if(p&&p[2]>0&&r>0.8&&r<13.0) mhtml+=marker('kitten',p[0]*W,p[1]*H,'幼貓 躲在紙箱旁',0,clamp((r-0.8)/0.5)*fade(r,0,13.0,0.4));
+    if(r>4.6) html+=sheet(1150,120,660,fade(r,4.6,13.0,0.5),`<h3>處理順序</h3>
      <div class="ruled" style="margin-top:var(--s-xl)">${[['1','虎斑成貓','TNR'],['2','賓士成貓','TNR'],['3','三花幼貓','送養評估']].map(x=>`<div><span style="display:flex;gap:20px;align-items:baseline"><b class="fig" style="font-family:var(--font-display);font-weight:400;font-size:34px">${x[0]}</b><b>${x[1]}</b></span><span class="tag tag-on">${x[2]}</span></div>`).join('')}</div>`); }
   // REP 110-138 one page, who does what by when
   if(id==='REP'){
-    const o=fade(r,0,27.5,0.6);
-    const items=[['每晚八點定時餵食','餵養者','每天',6],['餵完收碗','餵養者','每次',9],['每天清殘食','餵養者','每天',12],['兩隻成貓排 TNR','里長、動保處','兩週內',16],['幼貓送養評估','志工','兩週內',20]];
-    html+=`<div id="doc" class="sheet" style="top:96px;opacity:${o};transform:translateY(${(1-eo(o))*12}px)">
+    const o=fade(r,0,25.4,0.5);
+    const items=[['每晚八點定時餵食','餵養者','每天',3.0],['餵完收碗','餵養者','每次',4.0],['每天清殘食','餵養者','每天',5.2],['兩隻成貓排 TNR','里長、動保處','兩週內',8.0],['幼貓送養評估','志工','兩週內',9.6]];
+    html+=`<div id="doc" class="sheet" style="top:118px;opacity:${o};transform-origin:50% 0;transform:translateY(${(1-eo(o))*12}px) scale(1.3)">
       <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s-xl)">
         <div><div class="lab">和平街 12 巷 餵食點 A</div><h3 style="font-size:46px;margin-top:8px">餵食點調解報告</h3></div>
-        <div style="display:flex;gap:var(--s-sm)">${['餵養者','鄰居代表','里長'].map((x,i)=>`<span class="tag ${r>22.5+i*1.2?'tag-in':'tag-out'}">${x}${r>22.5+i*1.2?'已簽':'待簽'}</span>`).join('')}</div></div>
+        <div style="display:flex;gap:var(--s-sm)">${['餵養者','鄰居代表','里長'].map((x,i)=>`<span class="tag ${r>15.1+i*0.9?'tag-in':'tag-out'}">${x}${r>15.1+i*0.9?'已簽':'待簽'}</span>`).join('')}</div></div>
       <div class="ruled" style="margin-top:var(--s-xl)"></div>
       <div class="chk" style="font-size:19px;color:var(--color-muted);padding:10px 0"><div style="width:34px"></div><span>要做的事</span><span class="who" style="width:200px">誰負責</span><span style="width:120px;text-align:right">期限</span></div>
       ${items.map(x=>{const d=r>=x[3];return `<div class="chk"><div class="box ${d?'done':''}">${d?tick:''}</div><span>${x[0]}</span><span class="who" style="width:200px;font-size:22px;color:var(--color-ink-2)">${x[1]}</span><span class="tag ${d?'tag-in':'tag-out'}" style="width:120px;justify-content:center">${x[2]}</span></div>`}).join('')}
@@ -161,12 +162,12 @@ window.render=function(t){
     const wipe=ease((r-1.2)/1.6);
     if(wipe<1){ bg(shotFrame('Gd',Math.min(r,3.9)),'#bgB'); $('#bgB').style.clipPath=`inset(${wipe*100}% 0 0 0)`; }
     if(wipe>0&&wipe<1) html+=`<div class="scan" style="top:${wipe*100}%"></div>`;
-    html+=`<div class="abs sheet" style="left:96px;top:84px;padding:18px 26px;opacity:${fade(r,3.2,9,0.5)}"><div style="font-family:var(--font-display);font-size:34px;color:var(--color-ink)">兩週後</div></div>`;
+    html+=`<div class="abs sheet" style="left:96px;top:84px;padding:18px 26px;opacity:${fade(r,3.0,8.0,0.5)}"><div style="font-family:var(--font-display);font-size:34px;color:var(--color-ink)">兩週後</div></div>`;
     STEMS={bowls:40,tuxedo:140,house:120,orange:90,gray:160};
     const tr=trackAt('G',r);
-    const items=[['bowls','碗收起來了',10],['house','紙箱乾淨',10.8],['orange','已剪耳',11.6],['gray','已剪耳',12.2],['tuxedo','剪耳回來了',12.8]];
-    for(const [k,lab,ta] of items){ if(r<ta||r>26.2) continue; const p=tr[k]; if(!p||p[2]<0) continue; mhtml+=marker(k,p[0]*W,p[1]*H,lab,1,clamp((r-ta)/0.5)*fade(r,0,26.2,0.4)); }
-    if(r>15){ const o=fade(r,15,26.6,0.5);
+    const items=[['bowls','碗收起來了',6.0],['house','紙箱乾淨',6.6],['orange','已剪耳',8.6],['gray','已剪耳',9.1],['tuxedo','剪耳回來了',9.6]];
+    for(const [k,lab,ta] of items){ if(r<ta||r>19.8) continue; const p=tr[k]; if(!p||p[2]<0) continue; mhtml+=marker(k,p[0]*W,p[1]*H,lab,1,clamp((r-ta)/0.5)*fade(r,0,19.8,0.4)); }
+    if(r>12.6){ const o=fade(r,12.6,20.0,0.5);
       html+=`<div class="abs sheet" style="left:96px;top:96px;width:560px;padding:36px 40px;opacity:${o}">
         <div class="lab">衛生分數</div>
         <div style="display:flex;align-items:baseline;gap:var(--s-md)"><div class="fig" style="font-family:var(--font-display);font-size:56px;color:var(--color-muted)">42</div><div style="font-size:30px;color:var(--color-muted)">到</div><div class="big fig" style="font-size:112px">85</div></div>
@@ -175,12 +176,12 @@ window.render=function(t){
   }
   // H 165-180 the alley at night, end card
   if(id==='H'){
-    const dim=ease((r-6)/2); $('#bgL').style.filter=`brightness(${1-0.5*dim}) blur(${3*dim}px)`;
-    const o=ease((r-6.5)/1);
+    const dim=ease((r-14.6)/1.6); $('#bgL').style.filter=`brightness(${1-0.5*dim}) blur(${3*dim}px)`;
+    const o=ease((r-15.2)/0.8);
     html+=`<div id="endcard" class="sheet" style="opacity:${o}"><div class="l1">讓餵養有數據<br>讓鄰里有共識</div>
       <div class="l2"><b>和貓共好</b><span>AI 浪貓餵養鄰里調解員</span></div></div>`;
   }
-  const blk=Math.max(clamp(1-t/1.0),clamp((t-179)/1.0));
+  const blk=Math.max(clamp(1-t/1.0),clamp((t-172.6)/0.9));
   html+=`<div class="abs" style="inset:0;background:var(--color-night);opacity:${blk}"></div>`;
   ui.innerHTML=html; mk.innerHTML=mhtml;
   const imgs=[...document.images].filter(i=>i.style.display!=='none'&&i.getAttribute('src'));

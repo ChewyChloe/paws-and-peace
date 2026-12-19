@@ -106,9 +106,9 @@ window.render=function(t){
   if(t<8){ html+=`<div class="abs sheet" style="left:96px;top:84px;padding:18px 26px;opacity:${fade(t,1.5,7.5,0.6)}"><div style="font-family:var(--font-display);font-size:34px;color:var(--color-ink)">晚上十點</div></div>`; }
   // C 38-60 phone capture and AI marks
   if(id==='C'){
-    bg(shotFrame('C',r)); $('#bgL').style.filter=`blur(${10*ease(r/1.0)}px) brightness(${1-0.5*ease(r/1.0)})`;
+    const rc=Math.min(r,3.4); bg(shotFrame('C',rc)); $('#bgL').style.filter=`blur(${10*ease(r/1.0)}px) brightness(${1-0.5*ease(r/1.0)})`;
     STEMS={leftover:40,bowls:150,feces:70,bag:110,tabby:60,tuxedo:120,kitten:46,orange:96,gray:150};
-    const settle=ease(r/1.0), aside=ease((r-10)/0.8), scanP=clamp((r-4.5)/3.5), tr=trackAt('C',r);
+    const settle=ease(r/1.0), aside=ease((r-10)/0.8), scanP=clamp((r-4.5)/3.5), tr=trackAt('C',rc);
     const sx=nx=>-14+nx*1280, sy=ny=>ny*720;
     const items=[['leftover','殘食沒清',0,6.0],['bowls','碗沒洗',0,6.8],['feces','排泄物',0,7.6],['bag','塑膠袋垃圾',0,8.3],
                  ['tabby','未絕育',0,9.2],['tuxedo','未絕育',0,9.8],['kitten','幼貓',0,10.4],['orange','已剪耳',1,11.2],['gray','已剪耳',1,11.7]];
@@ -117,7 +117,7 @@ window.render=function(t){
        const x=sx(p[0]), y=sy(p[1]); if(x<20||x>1110||y<60||p[2]<0) continue; inner+=marker(k,x,y,lab,isIn,clamp((r-ta)/0.5)); }
     const flash=r>3.2?clamp(1-(r-3.2)/0.4):0;
     html+=`<div id="phone" style="transform:translateX(${-300*aside}px) scale(${(1.2-0.2*settle)*(1-0.2*aside)});opacity:${ease(r/0.5)*fade(r,0,26.2,0.5)}">
-      <div class="vp"><img alt="" src="${shotFrame('C',r)}"></div>
+      <div class="vp"><img alt="" src="${shotFrame('C',rc)}"></div>
       <div class="bar"><span class="fig">22:14</span><span>餵食點 A</span><span></span></div>
       ${r<3.2?'<div class="frame"></div>':''}
       ${r>4.5&&r<8?`<div class="scan" style="top:${scanP*100}%"></div>`:''}
